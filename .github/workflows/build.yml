@@ -20,7 +20,10 @@ jobs:
           xcodebuild -project Laboratorio.xcodeproj -scheme Laboratorio \
             -configuration Release -sdk iphoneos -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            build | tee build.log | tail -n 60
+            build | tee build.log | tail -n 20
+      - name: Errori di compilazione
+        if: failure()
+        run: grep -E "error:" build.log | sort -u | head -40
       - name: Crea l'IPA
         run: |
           mkdir -p Payload
