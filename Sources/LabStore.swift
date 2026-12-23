@@ -122,7 +122,7 @@ final class LabStore: ObservableObject {
 
     // MARK: - Rullini
 
-    func createRoll(size: Int, family: Family?) {
+    func createRoll(size: Int, family: Family?, delay customDelay: TimeInterval? = nil) {
         let chosen = Array(pendingFiles.prefix(size))
         guard !chosen.isEmpty else { return }
         let id = (rolls.map(\.id).max() ?? 0) + 1
@@ -144,7 +144,7 @@ final class LabStore: ObservableObject {
         if let family { UserDefaults.standard.set(family.rawValue, forKey: "fam.\(camera)") }
 
         let fast = UserDefaults.standard.bool(forKey: "fast")
-        let delay: TimeInterval = fast ? 60 : TimeInterval(Int.random(in: (4 * 3600)...(72 * 3600)))
+        let delay: TimeInterval = customDelay ?? (fast ? 60 : TimeInterval(Int.random(in: (4 * 3600)...(72 * 3600))))
         let roll = Roll(id: id, filmID: film.id, camera: camera, originals: names, prints: [],
                         createdAt: Date(), deliverAt: Date().addingTimeInterval(delay),
                         developed: false, opened: false,
@@ -158,6 +158,7 @@ final class LabStore: ObservableObject {
     }
 
     private func schedule(_ roll: Roll) {
+        if SelfTest.active { return }
         let center = UNUserNotificationCenter.current()
         let content = UNMutableNotificationContent()
         content.title = "Laboratorio"

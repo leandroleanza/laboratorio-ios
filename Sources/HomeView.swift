@@ -52,7 +52,20 @@ struct HomeView: View {
             if phase == .active { store.checkDeliveries() }
         }
         .onReceive(tick) { _ in store.checkDeliveries() }
-        .onAppear { store.checkDeliveries() }
+        .onAppear {
+            if SelfTest.active { store.runSelfTest() }
+            store.checkDeliveries()
+        }
+        .task {
+            guard let n = SelfTest.openRoll else { return }
+            for _ in 0..<80 {
+                if let r = store.rolls.first(where: { $0.id == n && $0.developed }) {
+                    selection = Selection(roll: r, reopen: true)
+                    break
+                }
+                try? await Task.sleep(nanoseconds: 500_000_000)
+            }
+        }
     }
 
     private var header: some View {
